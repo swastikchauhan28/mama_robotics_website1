@@ -7,10 +7,10 @@ Deploy: copy index.html, site.js, fonts/ and assets/ to the web root. No server 
 3. Photos: assets/training.jpg and assets/repair.jpg were captured from the current website at screen size. Replace them with the originals, same names.
 4. Film: add assets/film.mp4 and the "Watch the film" button appears by itself.
 5. Copy lives in index.html. Each line on screen has data-s (scene) and data-w (when it appears and leaves, 0 to 1).
-6. Scenes, camera moves and timing: table S in main.js. Studio lights and floor: studio.js. Machines: model.js. Field: world.js. Sky, lens, colour grade and the 1,25,000 lights: film.js. The state outlines the lights follow (Gujarat and Maharashtra, from Natural Earth, public domain): states.js.
+6. Scenes, camera moves and timing: table S in main.js. Studio lights and floor: studio.js. Machines: model.js. Field: world.js. Polyhouse and yard for the tools scene: places.js. Sky, lens, colour grade and the 1,25,000 lights: film.js. The state outlines the lights follow (Gujarat and Maharashtra, from Natural Earth, public domain): states.js.
 
 To change the 3D: npm i three@0.160.1 esbuild, then
    npx esbuild source/src/main.js --bundle --minify --target=es2020 --outfile=site.js
 
-Fonts: Inter and Anek Devanagari, both SIL Open Font License.
+Fonts: Inter, Anek Latin and Anek Devanagari, all SIL Open Font License.
 Quality drops by itself on slower devices. Reduced motion is respected. Without WebGL the page shows a still.

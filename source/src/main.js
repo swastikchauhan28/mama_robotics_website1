@@ -2,6 +2,7 @@ import * as T from 'three';
 import { materials, pehelwan, tools, drone, rnd } from './model.js';
 import { field, U, ROW, L } from './world.js';
 import { makeSky, makeFilm, makeLights } from './film.js';
+import { places } from './places.js';
 import { colourResponse, studioLight, blackFloor, contactShadow } from './studio.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], doc = document.documentElement;
@@ -36,10 +37,10 @@ const S = [
     [0, [-4.2, .5, 5.2], [0, .6, 0], 25, { oy: -.03, lit: .02, wide: 1.8 }], [.24, [-3.4, .62, 5.8], [0, .6, 0], 25, { oy: -.03, lit: .9, wide: 1.8 }], [.64, [3.2, .9, 6], [0, .6, 0], 25, { oy: .1, lit: 1, wide: 1.95, my: .12 }], [.82, [.42, .84, 2.5], [0, .74, .9], 20, { oy: -.16, lit: .34, wide: 1.2, my: -.08 }], [1, [0, .737, 1.17], [0, .735, .9], 22, { lit: .4, wide: 1 }]] },
   { id: 'sense', st: 'field', a: 0, b: 0, k: [
     [0, [0, .78, 1.3], [0, .5, 6], 56, { h: 12, fog: .02, wide: 1.05 }], [.5, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, go: .35, wide: 1.05 }], [.7, [.1, .5, 1.75], [.61, .3, 3.05], 30, { h: 12, fog: .02, oy: .06, wide: 1.2, my: .1 }], [1, [.2, .46, 1.95], [.61, .3, 3.05], 26, { h: 12, fog: .02, oy: .06, wide: 1.2, my: .1 }]] },
-  { id: 'mind', st: 'field', w: 1, a: 0, b: G, k: [
+  { id: 'mind', st: 'field', w: 1, a: 0, b: 0, k: [
     [0, [-2.6, 3.8, -9.2], [1.1, .2, 1.6], 33, { h: 9.2, fog: .016, go: .7, oy: .13, wide: 1.6, my: .12, grow: 1.25 }], [1, [-3.6, 3, -8.2], [1.1, .2, 1.4], 33, { h: 10, fog: .016, go: .7, oy: .13, wide: 1.6, my: .12, grow: 1.25 }]] },
-  { id: 'arms', st: 'light', a: G, b: G, k: [[0, [-6.8, 1.55, 3.6], [0, .62, -.8], 25, { wide: 2.2, oy: -.03 }], [1, [-6.2, 1.55, 4.6], [0, .62, -.8], 25, { wide: 2.2, oy: -.03 }]] },
-  { id: 'duo', st: 'field', w: 1, a: G, b: W, k: [
+  { id: 'arms', st: 'field', a: 0, b: 0, k: [[0, [-6.8, 1.55, 3.6], [0, .62, -.8], 34, { h: 14.3, fog: .016, wide: 1.8, oy: -.03 }], [1, [-6.2, 1.55, 4.6], [0, .62, -.8], 34, { h: 18.3, fog: .016, wide: 1.8, oy: -.03 }]] },
+  { id: 'duo', st: 'field', w: 1, a: 0, b: W, k: [
     [0, [-4.5, 1.1, 7.2], [.3, 1.12, .5], 27, { h: 17.8, az: 190, fog: .02, go: .5, oy: .05, ox: -.02, wide: 1.95, my: .13, d: DUO, grow: 1.35 }], [1, [-3.3, .95, 7.6], [.3, 1.12, .5], 27, { h: 18.5, az: 190, fog: .02, go: .5, oy: .05, ox: -.02, wide: 1.95, my: .13, d: DUO, grow: 1.35 }]] },
   { id: 'contact', st: 'field', a: 0, b: 0, k: [
     [0, [0, .62, 8.6], [0, 1.2, 0], 33, { h: 18.75, az: 180, fog: .022, go: .5, oy: -.2, d: [1.5, 1.35, 1.9, -.3, .03], md: [.1, 2.15, .6, -.2, .03], grow: 1.6, wide: 1.5, my: -.22 }], [1, [0, .6, 8.1], [0, 1.2, 0], 33, { h: 19.35, az: 180, fog: .022, go: .5, oy: -.2, d: [1.45, 1.42, 1.9, -.25, .03], md: [.1, 2.2, .6, -.2, .03], grow: 1.6, wide: 1.5, my: -.22 }]] },
@@ -54,14 +55,14 @@ function shot(s, p) { const k = s.k; let i = 0; while (i < k.length - 2 && p >= 
   o.pos = a.pos.map((v, j) => mix(v, b.pos[j], dt)); o.tgt = a.tgt.map((v, j) => mix(v, b.tgt[j], t)); o.fov = mix(a.fov, b.fov, t); for (const q in DEF) o[q] = mix(a[q], b[q], q === 'fog' ? dt : t); const da = D(a), db = D(b) || da; o.d = da && da.map((v, j) => mix(v, db[j], dt)); return o; }
 
 /* ---------- build ---------- */
-const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
+const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, PL, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
 function build() {
   R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; colourResponse(); R.toneMapping = T.CustomToneMapping;
   const low = innerWidth <= 820; scene = new T.Scene(); scene.fog = new T.FogExp2(0, .014); cam = new T.PerspectiveCamera(30, 1, .04, 3200); envs = { dark: studioLight(R, 'dark'), light: studioLight(R, 'light') };
   sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; scene.add(sun, sun.target); hemi = new T.HemisphereLight(0xffffff, 0x3a2a1c, .6); scene.add(hemi);
   rimL = new T.DirectionalLight(0xdfe8ff, 0); rimL.position.set(-6, 3.4, -5); rimR = new T.DirectionalLight(0xfff1e2, 0); rimR.position.set(6, 3.8, -5); scene.add(rimL, rimR);
   M = materials(); bot = pehelwan(M); TL = tools(M); rig = new T.Group(); rig.add(bot.g); scene.add(rig); for (const k in TL) { TL[k].g.visible = false; TL[k].a = 0; rig.add(TL[k].g); } TL.bed.fruit.forEach(o => { o.home = o.position.clone(); bot.bed.add(o); o.visible = false; }); bot.deck.visible = false;
-  F = field(low); scene.add(F.g); floor = blackFloor(low); scene.add(floor);
+  F = field(low); scene.add(F.g); PL = places(); scene.add(PL.house, PL.yard); PL.update(0, 0); floor = blackFloor(low); scene.add(floor);
   shadows.bot = contactShadow(2.3, 3.5, 13, .62, (g, n) => { g.globalAlpha = .55; g.fillRect(n * .28, n * .16, n * .44, n * .68); g.globalAlpha = 1; for (const x of [.28, .625]) for (const y of [.2, .615]) g.fillRect(n * x, n * y, n * .095, n * .15); });
   shadows.tool = contactShadow(2.6, 2.6, 18, .5, (g, n) => { g.globalAlpha = .6; g.fillRect(n * .26, n * .2, n * .48, n * .56); }); shadows.tool.position.set(0, .003, -2.5); shadows.drone = contactShadow(4, 4, 46, .085, (g, n) => { g.beginPath(); g.ellipse(n / 2, n / 2, n * .2, n * .2, 0, 0, 7); g.fill(); }); for (const k in shadows) { shadows[k].position.y = .003; scene.add(shadows[k]); }
   const gt = document.createElement('canvas'); gt.width = gt.height = 128; { const g = gt.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.12, 'rgba(255,255,255,.55)'); q.addColorStop(.35, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } const gtx = new T.CanvasTexture(gt);
@@ -90,15 +91,15 @@ function build() {
 function size() { const pr = Math.min(devicePixelRatio || 1, 2) * quality; R.setPixelRatio(pr); R.setSize(vw, vh, false); cam.aspect = vw / vh; const B = R.getDrawingBufferSize(new T.Vector2()); FILM.size(B.x, B.y); LT.u.px.value = pr; dust.material.uniforms.px.value = pr * vh / 700 * 3; spray.material.uniforms.px.value = pr * vh / 700 * 4.4; }
 
 /* ---------- tools ---------- */
-const names = ['weeder', 'bed', 'arms', 'load', 'clean'], armBtns = $$('#toolset button'), armTxt = $$('#toolnote p'), knob = $('#knob'); let toolI = -1, tip = 0, deckA = 0, camT = [0, 0, 1], wasArms = false;
-function setTool(i) { const b = armBtns[i], bx = $('#toolset'); armBtns.forEach((q, n) => q.setAttribute('aria-pressed', n === i)); armTxt.forEach((q, n) => q.classList.toggle('on', n === i)); knob.style.width = b.offsetWidth + 'px'; knob.style.transform = `translateX(${b.offsetLeft}px)`; if (bx.scrollWidth > bx.clientWidth) bx.scrollTo({ left: b.offsetLeft - (bx.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); }
+const names = ['weeder', 'bed', 'arms', 'load', 'clean'], armBtns = $$('#toolset button'), armTxt = $$('#toolnote p'); let toolI = -1, tip = 0, deckA = 0, camT = [0, 0, 1], wasArms = false;
+function setTool(i) { const b = armBtns[i], bx = $('#toolset'); armBtns.forEach((q, n) => q.setAttribute('aria-pressed', n === i)); armTxt.forEach((q, n) => q.classList.toggle('on', n === i)); if (bx.scrollWidth > bx.clientWidth) bx.scrollTo({ left: b.offsetLeft - (bx.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); }
 const toolFrom = p => Math.min(4, Math.floor(seg(p, .02, .98) * 5)); armBtns.forEach((b, i) => b.addEventListener('click', () => { const s = secs.arms; go(s.y + (.02 + (i + .5) / 5 * .96) * (s.h - vh), 700); }));
 
 /* ---------- words ---------- */
 const v3 = new T.Vector3(), pin = (el, x, y, z, o) => { v3.set(x, y, z).project(cam); el.style.opacity = v3.z > 1 ? 0 : o; el.style.transform = `translate(${((v3.x * .5 + .5) * vw).toFixed(1)}px,${((-v3.y * .5 + .5) * vh).toFixed(1)}px)`; };
 const caps = $$('[data-s]').map(e => ({ e, s: e.dataset.s, w: e.dataset.w.split(' ').map(Number), o: -1 })), words = [];
 $$('.fill').forEach(e => { const h = e.innerHTML.split(/(<[^>]+>[^<]*<\/[^>]+>|\s+)/).filter(x => x && x.trim()); e.innerHTML = h.map(x => `<span>${x}</span>`).join(' '); words.push(...e.children); });
-const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'td2', 'td3', 'td4', 'te1', 'te2', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
+const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'td2', 'td3', 'td4', 'te1', 'te2', 'ttool', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
 let boot = 0, last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, slow = 0, frames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
 
 function frame(now) {
@@ -116,13 +117,14 @@ function frame(now) {
   if (id === 'land') { const q = ez(seg(p, .26, .48)); U.uKeep.value = p > .68 ? 1 : mix(1, .5618, q); E.yr.textContent = Math.round(mix(1961, 2023, q)); E.ha.textContent = (.339 * mix(1, .5618, q) ** 2).toFixed(2); } else U.uKeep.value = 1;
   if (!R) return;
   // change of set
-  if (stage !== s.st) { stage = s.st; F.g.visible = fld; F.trees.visible = false; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
+  if (stage !== s.st) { stage = s.st; F.g.visible = fld; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
   U.uT.value += still ? 0 : dt; const run = still ? 0 : Q.go; U.uTravel.value = (U.uTravel.value + run * dt) % (L * 8); U.uGrow.value = Q.grow; const spin = run * dt / .3; for (const w of bot.wheels) w.rotation.x += spin; for (const k in TL) for (const w of TL[k].spin) w.rotation.x += spin;
   const boota = id === 'top' ? (still ? 1 : out(seg(age, .2, 4.2))) : 1, bounce = run > 0 ? Math.sin(now * .011) * .004 + Math.sin(now * .0173) * .003 : 0;
   rig.visible = !(id === 'reach' || id === 'spray' || id === 'inside' || id === 'land' && p < .62); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
   // tools
-  const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; if (i !== toolI) { toolI = i; setTool(i); } } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
-  for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), up = n === 'arms' || n === 'load'; t.g.position.set(0, up ? z * 1.9 : 0, up ? 0 : -z * 6); } }
+  const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; if (i !== toolI) { toolI = i; setTool(i); } } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; F.trees.visible = inArms; }
+  { const house = inArms ? ez(seg(p, .37, .46)) * (1 - ez(seg(p, .58, .66))) : 0, yard = inArms ? ez(seg(p, .58, .69)) : 0; PL.update(house, yard); U.uFloor.value = yard; } // field, then polyhouse, then paved yard
+  for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), up = n === 'arms' || n === 'load'; t.g.position.set(0, up ? z * .2 : 0, up ? 0 : -z * 6); t.g.scale.setScalar(up ? 1 - .999 * z : 1); } }
   const noBed = inArms && (want === 'arms' || want === 'load'); deckA += ((noBed ? 1 : 0) - deckA) * d; bot.bed.visible = deckA < .97; bot.bed.position.y = .7 + ez(cl(deckA)) * 1.7; bot.bed.scale.setScalar(1 - .999 * ez(seg(deckA, .4, 1))); bot.deck.visible = deckA > .03; tip += ((want === 'bed' && TL.bed.a > .75 ? 1 : 0) - tip) * slowd * .6; bot.bed.rotation.x = -tip * .56 * (1 - deckA);
   { const t = TL.bed; for (let i = 0; i < t.fruit.length; i++) { const o = t.fruit[i], h = o.home, sl = ez(seg(tip, .2 + rnd(i, 9) * .35, .6 + rnd(i, 9) * .4)); o.visible = want === 'bed' && t.a > .05 && sl < .98; o.position.set(h.x, mix(h.y, .04, Math.min(1, sl * 1.6)), mix(h.z, -.22, sl)); } pile.visible = inArms && (want === 'bed' && tip > .3 || pile.k > .02); pile.k += ((want === 'bed' ? seg(tip, .4, .95) : 0) - pile.k) * d; if (pile.visible) pile.children.forEach((o, i) => { const u = ez(cl(pile.k * 1.5 - i / 150 * .5)); o.scale.setScalar(Math.max(.001, u * o.s)); o.position.y = o.y + (1 - u) * .35; }); }
   if (TL.clean.brush) TL.clean.brush.rotation.x -= dt * 7; for (const a of TL.arms.arms) { const c = U.uT.value * .75 + (a.side > 0 ? 0 : 2.1), g = Math.sin(c), h = Math.sin(c * .63 + 1); a.j0.rotation.y = (a.side > 0 ? 1.1 : -1.1) + h * .5; a.j1.rotation.x = .34 + g * .2; a.j2.rotation.x = 1.15 - g * .26; a.j3.rotation.x = .3 + g * .25; }
@@ -130,9 +132,9 @@ function frame(now) {
   DR.g.visible = !!Q.d; if (Q.d) { const g = DR.g, t = U.uT.value, w = Q.pos[1] > 20 ? .4 : 1, a = 1 - boota; g.position.set(Q.d[0] + Math.sin(t * .7) * .02 * w, Q.d[1] + Math.sin(t * 1.1) * .025 * w + a * 2.4, Q.d[2] - a * 1.5); g.rotation.set(Q.d[4] + Math.sin(t * .9) * .012 + a * .12, Q.d[3] + a * .25, Math.sin(t * .8 + 1) * .018); if (!still && fld && Q.pos[1] < 20 && !Q.ex) { const f = id === 'top' || id === 'contact' ? 1 : .5; g.position.x += pmx * .6 * f; g.position.y -= pmy * .16 * f; g.rotation.z -= (mx - pmx) * .5 * f; g.rotation.x += (my - pmy) * .3 * f; } DR.setEx(Q.ex); for (const r of DR.props) r.o.rotation.y += still ? 0 : r.d * dt * mix(31, .5, seg(Q.ex, 0, .25)); M.blur.uniforms.a.value = mix(drk ? .2 : .3, 0, seg(Q.ex, 0, .3)); M.blur.uniforms.c.value.setHex(drk ? 0x9aa0a8 : 0x20242a); g.updateMatrixWorld(); noz.forEach((n, i) => n.copy(DR.nozzles[i]).applyMatrix4(g.matrixWorld)); }
   spray.visible = Q.sp > .01; spray.material.uniforms.on.value = Q.sp; spray.material.uniforms.v.value = run; U.uWash.value.set(Q.d ? Q.d[0] : 0, Q.d ? Q.d[2] : 0, Q.d && fld && Q.d[1] < 4 ? (1 - seg(Q.d[1], 1.7, 3.4)) * 1.5 : 0);
   { const a = id === 'duo' ? seg(p, .1, .34) : 0; cone.visible = link.visible = a > .01; if (a) { cone.position.copy(DR.g.position).y -= .5; cone.scale.set(.95, DR.g.position.y - .55, .95); cone.material.uniforms.a.value = a; link.material.uniforms.a.value = seg(p, .34, .5); } }
-  shadows.bot.visible = lgt && rig.visible; shadows.drone.visible = lgt && !!Q.d; shadows.tool.visible = inArms; { const b = want === 'bed'; shadows.tool.material.opacity = shadows.tool.a * (b ? pile.k * .7 : Math.max(TL.weeder.a, TL.clean.a)); shadows.tool.position.z = b ? -1.66 : -2.5; shadows.tool.scale.setScalar(b ? .72 : 1); } shadows.drone.scale.setScalar(1 + Q.ex * .25);
+  shadows.bot.visible = (lgt || inArms) && rig.visible; shadows.drone.visible = lgt && !!Q.d; shadows.tool.visible = inArms; { const b = want === 'bed'; shadows.tool.material.opacity = shadows.tool.a * (b ? pile.k * .7 : Math.max(TL.weeder.a, TL.clean.a)); shadows.tool.position.z = b ? -1.66 : -2.5; shadows.tool.scale.setScalar(b ? .72 : 1); } shadows.drone.scale.setScalar(1 + Q.ex * .25);
   // camera
-  const T5 = { weeder: [-.42, 0, 1.12], bed: [.2, .22, 1.34], arms: [.72, .3, 1.2], load: [.72, .26, 1.34], clean: [-.14, -.03, 1.08] }[want], ct = inArms && T5 ? (mob && (want === 'weeder' || want === 'clean') ? [T5[0], T5[1], T5[2] * 1.3] : T5) : [0, 0, 1]; camT = inArms ? camT.map((v, i) => v + (ct[i] - v) * slowd) : [0, 0, 1];
+  const T5 = { weeder: [-.42, 0, 1.12], bed: [.2, .22, 1.34], arms: [.72, .08, .56], load: [.72, .26, .82], clean: [-.14, -.03, 1.08] }[want], ct = inArms && T5 ? (mob ? [T5[0], T5[1], T5[2] * ({ weeder: 1.3, arms: 1.4, clean: 1.3 }[want] || 1)] : T5) : [0, 0, 1]; camT = inArms ? camT.map((v, i) => v + (ct[i] - v) * slowd) : [0, 0, 1];
   pmx += (mx - pmx) * .04; pmy += (my - pmy) * .04; const sc = Math.hypot(...Q.pos.map((v, i) => v - Q.tgt[i])), tz = Q.tgt[2] + camT[0], tyy = Q.tgt[1] + camT[1]; cam.position.set(Q.tgt[0] + (Q.pos[0] - Q.tgt[0]) * camT[2], tyy + (Q.pos[1] - Q.tgt[1]) * camT[2], tz + (Q.pos[2] - Q.tgt[2]) * camT[2]); if (!still && sc < 40) { cam.position.x += pmx * sc * .04; cam.position.y -= pmy * sc * .02; }
   cam.lookAt(Q.tgt[0], tyy, tz); const asp = vw / vh; cam.fov = mob ? 2 * Math.atan(Math.tan(Q.fov * Math.PI / 360) * Q.wide) * 180 / Math.PI : Q.fov * (asp < 1.6 ? mix(1.4, 1, seg(asp, 1, 1.6)) : 1); const ox = mob ? Q.mx : Q.ox, oy = mob ? Q.my : Q.oy; cam.setViewOffset(vw, vh, -ox * vw, oy * vh, vw, vh); cam.updateMatrixWorld();
   // light
@@ -160,9 +162,10 @@ function frame(now) {
   const la = id === 'land' ? win(p, .18, .26, .56, .62) : 0; lines[0].m.opacity = la * .45; lines[1].m.opacity = la * ez(seg(p, .26, .48)); lines.forEach(g => g.visible = g.m.opacity > .01); pin(E.t61, -L / 2, .7, -L / 2, la); pin(E.t23, -L / 2 * .5618, .7, -L / 2 * .5618, la * seg(p, .4, .48));
   path.visible = id === 'mind'; path.material.uniforms.p.value = ez(seg(p, .06, .6));
   { const e = id === 'inside' ? win(p, .38, .46, .74, .8) : 0, P = DR.g.position, c = Math.cos(DR.g.rotation.y), q = Math.sin(DR.g.rotation.y), at = (el, x, y, z, o) => pin(el, P.x + x * c + z * q, P.y + y, P.z - x * q + z * c, o); if (Q.d) { at(E.td2, 1.08, .16, .02, e); at(E.td3, -.1, -.78, .12, e); at(E.td4, .08, -.44, .74, mob ? 0 : e); } else for (const k of ['td2', 'td3', 'td4']) E[k].style.opacity = 0; const u = id === 'duo' ? win(p, .4, .52, .9, .98) : 0; pin(E.te1, P.x + .3, P.y - .2, P.z, mob ? 0 : u); pin(E.te2, -.3, 1.16, .5, mob ? 0 : u); }
+  pin(E.ttool, rig.position.x, .52, rig.position.z - 2.25, inArms && !mob ? win(p, .08, .17, .27, .34) * vis : 0);
   E.scrim.style.opacity = id === 'contact' ? 0 : nite ? 0 : fld && !see ? (id === 'land' ? mix(.0, 1, seg(p, .66, .8)) : 1) * seg(A.open, .5, 1) : 0; E.scrim.className = id === 'land' && p < .62 ? 'side' : ''; if (id === 'land' && p < .62) E.scrim.style.opacity = win(p, .12, .24, .52, .6);
   E.black.style.opacity = id === 'top' && !still ? 1 - ez(seg(age, .1, 2.2)) : id === 'pehel' ? seg(p, .955, 1) : id === 'sense' ? 1 - seg(p, 0, .05) : 0;
-  if (fld || nite) { FILM.u.t.value = still ? 0 : now * .001; FILM.render(scene, cam); } else { R.setRenderTarget(null); R.render(scene, cam); }
+  if ((fld || nite) && !inArms) { FILM.u.t.value = still ? 0 : now * .001; FILM.render(scene, cam); } else { R.setRenderTarget(null); R.render(scene, cam); }
   if (!still && !window.__lock) { frames++; if (age > 4) slow += dt; if (frames % 50 === 0 && age > 5) { const f = 50 / slow; slow = 0; if (f < 38 && quality > .5) { quality *= .85; size(); } else if (f < 30 && !F.lite) { F.lite = FILM.lite = 1; F.g.children.forEach(o => { if (o.customDepthMaterial) o.castShadow = false; }); } } }
 }
 
@@ -177,7 +180,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const t = $(a
 
 /* ---------------- one sentence, one button ---------------- */
 { const who = $('#who'), need = $('#need'), place = $('#place'), btn = $('#send'), note = $('#sent'), TEL = $('#form').dataset.tel, NICE = $('#form').dataset.telText, P = { // joining words, needs and the button that goes with each need
-  farmer: ['I farm in', 'and I want to', [['book a drone spray', 'Book my spray'], ['buy a drone', 'Buy a drone'], ['get my drone repaired', 'Fix my drone'], ['hear first about Pehelwan', 'Tell me first']], 'your village'],
+  farmer: ['I farm in', 'and I want to', [['register my interest', 'Register my interest'], ['buy a drone', 'Buy a drone'], ['get my drone repaired', 'Fix my drone'], ['hear first about Pehelwan', 'Tell me first']], 'your village'],
   dealer: ['My shop is in', 'and I want to', [['sell Mama drones', 'Become a dealer'], ['repair Mama drones', 'Become a service centre']], 'your town'],
   factory: ['My site is in', 'and I need help with', [['moving heavy loads', 'Put it on my floor'], ['cleaning floors and yards', 'Put it on my floor']], 'your city'],
   investor: ['I am based in', 'and I want to see', [['the deck', 'Send me the deck'], ['the machines', 'Show me the machines']], 'your city'],
