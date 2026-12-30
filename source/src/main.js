@@ -177,7 +177,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const t = $(a
 
 /* ---------------- one sentence, one button ---------------- */
 { const who = $('#who'), need = $('#need'), place = $('#place'), btn = $('#send'), note = $('#sent'), TEL = $('#form').dataset.tel, NICE = $('#form').dataset.telText, P = { // joining words, needs and the button that goes with each need
-  farmer: ['I farm in', 'and I want to', [['book a drone spray', 'Book my spray'], ['buy a drone', 'Buy a drone'], ['get my drone repaired', 'Fix my drone'], ['hear first about Pehelwan', 'Tell me first']], 'your village'],
+  farmer: ['I farm in', 'and I want to', [['register my interest', 'Register my interest'], ['buy a drone', 'Buy a drone'], ['get my drone repaired', 'Fix my drone'], ['hear first about Pehelwan', 'Tell me first']], 'your village'],
   dealer: ['My shop is in', 'and I want to', [['sell Mama drones', 'Become a dealer'], ['repair Mama drones', 'Become a service centre']], 'your town'],
   factory: ['My site is in', 'and I need help with', [['moving heavy loads', 'Put it on my floor'], ['cleaning floors and yards', 'Put it on my floor']], 'your city'],
   investor: ['I am based in', 'and I want to see', [['the deck', 'Send me the deck'], ['the machines', 'Show me the machines']], 'your city'],
