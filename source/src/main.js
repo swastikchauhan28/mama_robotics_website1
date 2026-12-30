@@ -106,7 +106,7 @@ function frame(now) {
   if (dead) return; requestAnimationFrame(frame); const rd = Math.min(.4, (now - last) / 1000 || .016), dt = Math.min(.05, rd); last = now; const ty = scrollY; sy = still || Math.abs(ty - sy) > vh * 4 ? ty : sy + (ty - sy) * (1 - Math.exp(-dt * 8)); if (Math.abs(ty - sy) < .2) sy = ty;
   if (!boot) boot = now; const age = window.__hold ?? (still ? 99 : (now - boot) / 1000), d = 1 - Math.exp(-rd * 5), slowd = 1 - Math.exp(-rd * 2.8), A = where();
   // menu colour follows what is under it
-  { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['choose', 'compare', 'people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', sy < vh * .4); }
+  { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['choose', 'people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', sy < vh * .4); }
   // the sentence that lights up as you read it
   { const q = secs.story, p = seg(sy, q.y - vh * .25, q.y + q.h - vh * 1.25), n = words.length; if (sy > q.y - vh && sy < q.y + q.h) words.forEach((w, i) => { w.style.opacity = still ? 1 : mix(.17, 1, seg(p * (n + 6), i, i + 6)).toFixed(3); }); }
   // captions
